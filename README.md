@@ -139,7 +139,7 @@ den bereitgestellten Diagrammen.
 **Diagramm aus MySQL Workbench**
 
 ![Datenbankstruktur in MySQL
-Workbench](images/Screenshot 2026-11-29 103821.png)
+Workbench](images/datenbankMySQL.png)
 
 ### 3.3 Beispieldaten
 

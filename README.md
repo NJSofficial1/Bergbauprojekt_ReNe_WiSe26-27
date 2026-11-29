@@ -134,12 +134,12 @@ den bereitgestellten Diagrammen.
 
 **Diagramm aus DataGrip**
 
-![Datenbankstruktur in DataGrip](images/datenbankstruktur-datagrip.png)
+![Datenbankstruktur in DataGrip](images/diagram.png)
 
 **Diagramm aus MySQL Workbench**
 
 ![Datenbankstruktur in MySQL
-Workbench](images/datenbankstruktur-workbench.png)
+Workbench](images/Screenshot 2026-11-29 103821.png)
 
 ### 3.3 Beispieldaten
 

@@ -82,6 +82,8 @@ beziehungsweise Importieren der entsprechende Pfad verwendet werden.
 Das SQL-Skript erstellt die Datenbank `sensor_monitoring` mit der
 Zeichenkodierung `utf8mb4` und der Kollation `utf8mb4_unicode_ci`.
 
+![SCRIPT HIER](Datenbankdaten/sensor_monitoring_datagrip.sql)
+
 Die Datenbank besteht aus fünf Tabellen:
 
   -----------------------------------------------------------------------

@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS sensoren (
 -- Zephyr: Messwerte und Statusbits
 CREATE TABLE IF NOT EXISTS zephyr_messwerte (
   messwert_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  sensor_id INT UNSIGNED NOT NULL,
+  sensor_id INT UNSIGNED DEFAULT 1 NOT NULL,
   systemzeit DATETIME NOT NULL,
   geraetezeit DATETIME NULL,
   luftfeuchtigkeit_prozent DECIMAL(8,3) NULL,
@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS zephyr_messwerte (
 -- Accutron: Winkel und Stroemungsgeschwindigkeit
 CREATE TABLE IF NOT EXISTS accutron_messwerte (
   messwert_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  sensor_id INT UNSIGNED NOT NULL,
+  sensor_id INT UNSIGNED DEFAULT 2 NOT NULL,
   zeitstempel DATETIME NOT NULL,
   luftstromwinkel_grad DECIMAL(9,4) NULL,
   stroemungsgeschwindigkeit_m_s DECIMAL(12,5) NULL,
@@ -84,7 +84,7 @@ CREATE TABLE IF NOT EXISTS accutron_messwerte (
 -- Vaisala: Feuchte-, Temperatur- und thermodynamische Messwerte
 CREATE TABLE IF NOT EXISTS vaisala_messwerte (
   messwert_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  sensor_id INT UNSIGNED NOT NULL,
+  sensor_id INT UNSIGNED DEFAULT 3 NOT NULL,
   systemzeit DATETIME NOT NULL,
   geraetezeit DATETIME NULL,
   relative_luftfeuchtigkeit_prozent DECIMAL(9,4) NULL,

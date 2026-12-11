@@ -11,6 +11,8 @@ from schnittstelle import oeffne_quelle
 # eine Quelle für alle Nutzer und Seitenaufrufe – sonst je Aufruf neue DB-Verbindung
 quelle = st.cache_resource(oeffne_quelle)()
 
+# Tabs der App; Für neue Tabs muss links eine neue Variable und rechts ein neuer Name hinzugefügt werden.
+tab_aktuelle_werte, tab_karte, tab_export, tab_sensor_hinzf = st.tabs(["Momentanwerte", "Interaktive Karte", "Datenexport", "Sensor hinzufügen"])
 
 def als_text(schluessel, wert):
     groesse = MESSGROESSEN[schluessel]
@@ -63,47 +65,57 @@ def verlauf(schluessel, verlaeufe):
     fig.update_yaxes(tickfont_size=config.SCHRIFT_DIAGRAMM, title_font_size=config.SCHRIFT_DIAGRAMM)
     st.plotly_chart(fig, width="stretch")
 
+with tab_aktuelle_werte:
+    st.set_page_config(page_title="Bewetterung FLB", layout="wide")
+    # Grundschrift: alle Streamlit-Größen in rem, daher skaliert die ganze Seite mit
+    st.html(f"<style>html {{ font-size: {config.SCHRIFTGROESSE}px; }}</style>")
 
-st.set_page_config(page_title="Bewetterung FLB", layout="wide")
-# Grundschrift: alle Streamlit-Größen in rem, daher skaliert die ganze Seite mit
-st.html(f"<style>html {{ font-size: {config.SCHRIFTGROESSE}px; }}</style>")
+    links, rechts = st.columns([3, 2], vertical_alignment="bottom")
+    links.title("Bewetterungsdaten FLB")
+    zeitraum = rechts.segmented_control("Zeitraum", list(config.ZEITRAEUME),
+                                        default=config.STANDARD_ZEITRAUM) or config.STANDARD_ZEITRAUM
 
-links, rechts = st.columns([3, 2], vertical_alignment="bottom")
-links.title("Bewetterungsdaten FLB")
-zeitraum = rechts.segmented_control("Zeitraum", list(config.ZEITRAEUME),
-                                    default=config.STANDARD_ZEITRAUM) or config.STANDARD_ZEITRAUM
+    dauer, raster, beschreibung = config.ZEITRAEUME[zeitraum]
+    bis = quelle.jetzt()
+    von = bis - pd.Timedelta(dauer)
 
-dauer, raster, beschreibung = config.ZEITRAEUME[zeitraum]
-bis = quelle.jetzt()
-von = bis - pd.Timedelta(dauer)
+    # Standorte nur mit Sensoren, die Daten haben – neue erscheinen ohne Codeänderung
+    standorte = {}
+    for sensor in SENSOREN:
+        if quelle.hat_daten(sensor):
+            standorte.setdefault(sensor.standort, []).append(sensor)
 
-# Standorte nur mit Sensoren, die Daten haben – neue erscheinen ohne Codeänderung
-standorte = {}
-for sensor in SENSOREN:
-    if quelle.hat_daten(sensor):
-        standorte.setdefault(sensor.standort, []).append(sensor)
+    if not standorte:
+        st.info("Keine Messdaten gefunden – Datenquelle bzw. Einstellungen in config.py prüfen.")
 
-if not standorte:
-    st.info("Keine Messdaten gefunden – Datenquelle bzw. Einstellungen in config.py prüfen.")
+    for nummer, (standort, sensoren) in enumerate(standorte.items()):
+        if nummer:  # Abstand nur zwischen Standorten, nicht unter dem Seitentitel
+            st.space(config.ABSTAND_STANDORTE)
+        st.header(standort, divider="gray")
+        standort_hinweis(sensoren, zeitraum, beschreibung)
 
-for nummer, (standort, sensoren) in enumerate(standorte.items()):
-    if nummer:  # Abstand nur zwischen Standorten, nicht unter dem Seitentitel
-        st.space(config.ABSTAND_STANDORTE)
-    st.header(standort, divider="gray")
-    standort_hinweis(sensoren, zeitraum, beschreibung)
+        with st.spinner("Lade Messdaten …"):
+            verlaeufe = {s: quelle.verlauf(s, von, bis, raster) for s in sensoren}  # einmal je Sensor
 
-    with st.spinner("Lade Messdaten …"):
-        verlaeufe = {s: quelle.verlauf(s, von, bis, raster) for s in sensoren}  # einmal je Sensor
+        # Kacheln im Raster statt einer Zeile je Messgröße – ganzer Standort ohne langes Scrollen
+        messende = {g: [s for s in sensoren if g in s.messgroessen] for g in MESSGROESSEN}
+        messende = {g: liste for g, liste in messende.items() if liste}
+        zeilen_gesamt = max(len(liste) for liste in messende.values())
 
-    # Kacheln im Raster statt einer Zeile je Messgröße – ganzer Standort ohne langes Scrollen
-    messende = {g: [s for s in sensoren if g in s.messgroessen] for g in MESSGROESSEN}
-    messende = {g: liste for g, liste in messende.items() if liste}
-    zeilen_gesamt = max(len(liste) for liste in messende.values())
+        n = config.KACHELN_JE_REIHE
+        kacheln = list(messende.items())
+        for start in range(0, len(kacheln), n):
+            for spalte, (schluessel, liste) in zip(st.columns(n, gap="medium"), kacheln[start:start + n]):
+                with spalte.container(border=True):
+                    momentanwerte(schluessel, liste, zeilen_gesamt)
+                    verlauf(schluessel, {s: verlaeufe[s] for s in liste})
 
-    n = config.KACHELN_JE_REIHE
-    kacheln = list(messende.items())
-    for start in range(0, len(kacheln), n):
-        for spalte, (schluessel, liste) in zip(st.columns(n, gap="medium"), kacheln[start:start + n]):
-            with spalte.container(border=True):
-                momentanwerte(schluessel, liste, zeilen_gesamt)
-                verlauf(schluessel, {s: verlaeufe[s] for s in liste})
+with tab_karte:
+    # TODO: an Miles: Hier kannst du die Map einbauen.
+    pass
+
+with tab_export:
+    pass
+
+with tab_sensor_hinzf:
+    pass

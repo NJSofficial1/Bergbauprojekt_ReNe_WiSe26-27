@@ -32,3 +32,15 @@
   + Einstellung des betrachteten Zeitraums (oben rechts) 
   > HIER FRAGE: Welche Zeiträume sollen noch dazu?
 
+
+---
+
+# Anregungen und Feedback
++ Integration einer Funktion zum Ausählen eines exakten Tages und einer Zeitspanne
++ extra Tab: Momentansicht der Momentanwerte (Tabelle aller Sensoren) als Extra-Tab
+  + Kalenderauswahl integrieren -> rechts mit zur Zeitauswahl (individuell mit Datum und Zeit, s. Felix Heisels Website)
+  + einzelnes Selektieren eines Sensors: bspw. soll bei Wettergeschwindigkeit nur einer der Sensoren dargestellt werden (Multi-Select)
++ dezentralisiertes Auslesen muss gewährleistet werden -> Auslesen der Daten entweder aus einer Quelle oder aber aus mehreren (Raspys) Quellen
++ Integration der 3D-Karte und Auswahl der Standorte
++ Aufzeichnen: Wie sieht generell das ganze System aus? -> Reinpacken in die Doku
++ Hinzufügen eines Extra-Tabs zum Hinzufügen neuer Sensoren -> einfache Bedienbarkeit für Menschen mit wenig IT-Kenntnis

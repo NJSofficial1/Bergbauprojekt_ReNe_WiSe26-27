@@ -133,6 +133,22 @@ ZEITRAEUME = {
     "30 Tage": ("30D", "30min", "30-Minuten-Mittelwerte"),
 }
 STANDARD_ZEITRAUM = "24 h"
+INDIVIDUELL_ZEITRAUM = "Individuell"
+TAGE_INDIVIDUELL_STANDARD = 7
+
+# Individueller Zeitraum: feinstes Raster, das höchstens MAX_PUNKTE je Linie ergibt –
+# gleiche Größenordnung wie bei den festen Zeiträumen oben
+MESSTAKT = "5s"             # Abstand der Rohdaten
+MAX_PUNKTE = 1500
+RASTER = {                  # Raster -> Beschriftung, von fein nach grob
+    None:    "Einzelwerte im 5-s-Takt",
+    "1min":  "1-Minuten-Mittelwerte",
+    "10min": "10-Minuten-Mittelwerte",
+    "30min": "30-Minuten-Mittelwerte",
+    "1h":    "1-Stunden-Mittelwerte",
+    "6h":    "6-Stunden-Mittelwerte",
+    "1D":    "Tagesmittelwerte",
+}
 
 AKTUALISIERUNG = "10s"      # Neuladen der aktuellen Werte; Sensoren messen alle 5 s
 SCHRIFTGROESSE = 18         # px Grundschrift der Seite, Streamlit-Standard 16

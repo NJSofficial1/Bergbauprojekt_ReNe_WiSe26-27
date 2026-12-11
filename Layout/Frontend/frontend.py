@@ -21,12 +21,20 @@ def als_text(schluessel, wert):
     return f"{wert:.{groesse.stellen}f}".replace(".", ",") + " " + groesse.einheit
 
 
+def raster_fuer(dauer):
+    # feinstes Raster mit höchstens MAX_PUNKTE je Linie – sehr lange Zeiträume: gröbstes Raster
+    for raster, beschreibung in config.RASTER.items():
+        if dauer / pd.Timedelta(raster or config.MESSTAKT) <= config.MAX_PUNKTE:
+            return raster, beschreibung
+    return raster, beschreibung
+
+
 @st.fragment(run_every=config.AKTUALISIERUNG)  # Uhrzeit wandert mit den Werten mit
-def standort_hinweis(sensoren, zeitraum, beschreibung):
+def standort_hinweis(sensoren, zeitraum_text, beschreibung):
     zeiten = [stand[0] for s in sensoren if (stand := quelle.aktuelle_werte(s))]
     letzte = max(zeiten).strftime(config.ZEITFORMAT) if zeiten else "–"
     st.caption(f"**Zahlen = Momentanwerte** (letzte Messung {letzte}) · "
-               f"**Diagramme = Verlauf** der letzten {zeitraum} ({beschreibung})")
+               f"**Diagramme = Verlauf** {zeitraum_text} ({beschreibung})")
 
 
 @st.fragment(run_every=config.AKTUALISIERUNG)  # nur die Werte neu laden, Diagramme bleiben stehen
@@ -72,12 +80,24 @@ with tab_aktuelle_werte:
 
     links, rechts = st.columns([3, 2], vertical_alignment="bottom")
     links.title("Bewetterungsdaten FLB")
-    zeitraum = rechts.segmented_control("Zeitraum", list(config.ZEITRAEUME),
+    zeitraum = rechts.segmented_control("Zeitraum", list(config.ZEITRAEUME) + [config.INDIVIDUELL_ZEITRAUM],
                                         default=config.STANDARD_ZEITRAUM) or config.STANDARD_ZEITRAUM
 
-    dauer, raster, beschreibung = config.ZEITRAEUME[zeitraum]
     bis = quelle.jetzt()
-    von = bis - pd.Timedelta(dauer)
+    if zeitraum == config.INDIVIDUELL_ZEITRAUM:
+        vorbelegung = (bis - pd.Timedelta(days=config.TAGE_INDIVIDUELL_STANDARD)).date()
+        auswahl = rechts.date_input("Von – bis", value=(vorbelegung, bis.date()),
+                                    max_value=bis.date(), format="DD.MM.YYYY")
+        # während der Auswahl erst ein Datum gesetzt – dann nur diesen Tag zeigen statt Fehler
+        start, ende = auswahl[0], auswahl[-1]
+        von = pd.Timestamp(start).tz_localize(bis.tz)  # gleiche Zeitzone wie die Quelle
+        bis = min(bis, pd.Timestamp(ende).tz_localize(bis.tz) + pd.Timedelta(days=1))  # Endtag ganz
+        raster, beschreibung = raster_fuer(bis - von)
+        zeitraum_text = f"vom {start:%d.%m.%y} bis {ende:%d.%m.%y}"
+    else:
+        dauer, raster, beschreibung = config.ZEITRAEUME[zeitraum]
+        von = bis - pd.Timedelta(dauer)
+        zeitraum_text = f"der letzten {zeitraum}"
 
     # Standorte nur mit Sensoren, die Daten haben – neue erscheinen ohne Codeänderung
     standorte = {}
@@ -92,7 +112,7 @@ with tab_aktuelle_werte:
         if nummer:  # Abstand nur zwischen Standorten, nicht unter dem Seitentitel
             st.space(config.ABSTAND_STANDORTE)
         st.header(standort, divider="gray")
-        standort_hinweis(sensoren, zeitraum, beschreibung)
+        standort_hinweis(sensoren, zeitraum_text, beschreibung)
 
         with st.spinner("Lade Messdaten …"):
             verlaeufe = {s: quelle.verlauf(s, von, bis, raster) for s in sensoren}  # einmal je Sensor

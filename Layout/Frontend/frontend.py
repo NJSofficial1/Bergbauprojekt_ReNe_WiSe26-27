@@ -96,15 +96,23 @@ with tab_aktuelle_werte:
 
     bis = quelle.jetzt()
     if zeitraum == config.INDIVIDUELL_ZEITRAUM:
-        vorbelegung = (bis - pd.Timedelta(days=config.TAGE_INDIVIDUELL_STANDARD)).date()
-        auswahl = rechts.date_input("Von – bis", value=(vorbelegung, bis.date()),
-                                    max_value=bis.date(), format="DD.MM.YYYY")
-        # während der Auswahl erst ein Datum gesetzt – dann nur diesen Tag zeigen statt Fehler
-        start, ende = auswahl[0], auswahl[-1]
+        vorbelegung = bis - pd.Timedelta(days=config.TAGE_INDIVIDUELL_STANDARD)
+        bis_ohne_zone = bis.tz_localize(None).to_pydatetime()
+        start = rechts.datetime_input("Von",
+                                      value=vorbelegung.tz_localize(None).to_pydatetime(),
+                                      max_value=bis_ohne_zone,
+                                      format="DD.MM.YYYY",
+                                      step=60)
+        ende = rechts.datetime_input("Bis",
+                                     value=bis_ohne_zone,
+                                     min_value=start,
+                                     max_value=bis_ohne_zone,
+                                     format="DD.MM.YYYY",
+                                     step=60)
         von = pd.Timestamp(start).tz_localize(bis.tz)  # gleiche Zeitzone wie die Quelle
-        bis = min(bis, pd.Timestamp(ende).tz_localize(bis.tz) + pd.Timedelta(days=1))  # Endtag ganz
+        bis = min(bis, pd.Timestamp(ende).tz_localize(bis.tz))
         raster, beschreibung = raster_fuer(bis - von)
-        zeitraum_text = f"vom {start:%d.%m.%y} bis {ende:%d.%m.%y}"
+        zeitraum_text = f"vom {von.strftime('%d.%m.%y %H:%M')} bis {bis.strftime('%d.%m.%y %H:%M')}"
     else:
         dauer, raster, beschreibung = config.ZEITRAEUME[zeitraum]
         von = bis - pd.Timedelta(dauer)

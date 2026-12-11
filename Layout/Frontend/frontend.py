@@ -53,6 +53,9 @@ def momentanwerte(schluessel, sensoren, zeilen_gesamt):
 
 def verlauf(schluessel, verlaeufe):
     groesse = MESSGROESSEN[schluessel]
+    if not verlaeufe:
+        st.caption("Kein Sensor ausgewählt")
+        return
     linien = [pd.DataFrame({"Zeit": df.index, "Wert": df[schluessel].values, "Sensor": s.name})
               for s, df in verlaeufe.items() if schluessel in df]
     if not linien:
@@ -72,6 +75,14 @@ def verlauf(schluessel, verlaeufe):
                      tickfont_size=config.SCHRIFT_DIAGRAMM)
     fig.update_yaxes(tickfont_size=config.SCHRIFT_DIAGRAMM, title_font_size=config.SCHRIFT_DIAGRAMM)
     st.plotly_chart(fig, width="stretch")
+
+@st.fragment  # Sensorauswahl lädt nur diese Kachel neu, nicht die ganze Seite mit allen Verläufen
+def diagramm(schluessel, verlaeufe, kennung):
+    namen = [s.name for s in verlaeufe]
+    # auch bei nur einem Sensor anzeigen – Kacheln nebeneinander bleiben gleich hoch
+    gewaehlt = st.pills("Sensoren im Diagramm", namen, selection_mode="multi", default=namen,
+                        key=kennung, label_visibility="collapsed")
+    verlauf(schluessel, {s: df for s, df in verlaeufe.items() if s.name in gewaehlt})
 
 with tab_aktuelle_werte:
     st.set_page_config(page_title="Bewetterung FLB", layout="wide")
@@ -128,7 +139,7 @@ with tab_aktuelle_werte:
             for spalte, (schluessel, liste) in zip(st.columns(n, gap="medium"), kacheln[start:start + n]):
                 with spalte.container(border=True):
                     momentanwerte(schluessel, liste, zeilen_gesamt)
-                    verlauf(schluessel, {s: verlaeufe[s] for s in liste})
+                    diagramm(schluessel, {s: verlaeufe[s] for s in liste}, f"auswahl_{standort}_{schluessel}")
 
 with tab_karte:
     # TODO: an Miles: Hier kannst du die Map einbauen.

@@ -1,0 +1,3 @@
+INSERT INTO sensor_monitoring.sensoren (sensor_id, standort_id, bezeichnung, hersteller, sensortyp, beschreibung, erstellt_am) VALUES (1, 1, 'Zephyr', 'Zephyr', 'Umwelt- und Luftstromsensor', 'Quelle: zephyr_data_2026-01.csv', '2026-11-28 22:58:24');
+INSERT INTO sensor_monitoring.sensoren (sensor_id, standort_id, bezeichnung, hersteller, sensortyp, beschreibung, erstellt_am) VALUES (2, 2, 'Accutron', 'Accutron', 'Luftstromsensor', 'Quelle: accutron_2026-01.csv', '2026-11-28 22:58:24');
+INSERT INTO sensor_monitoring.sensoren (sensor_id, standort_id, bezeichnung, hersteller, sensortyp, beschreibung, erstellt_am) VALUES (3, 1, 'Vaisala', 'Vaisala', 'Feuchte- und Temperatursensor', 'Quelle: vaisala_2026_01.csv', '2026-11-28 22:58:24');
